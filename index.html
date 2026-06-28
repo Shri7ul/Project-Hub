@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A curated project hub for Shriful's AI, automation, university, web app, and personal projects."
+    />
+    <meta name="author" content="Shriful" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="Shriful.tech Project Hub" />
+    <meta
+      property="og:description"
+      content="All live web projects by Shriful, organized in one minimal hub."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shriful.tech/" />
+    <meta name="twitter:card" content="summary" />
+    <title>Shriful.tech | Project Hub</title>
+
+    <script>
+      (function () {
+        try {
+          var storedTheme = localStorage.getItem("theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = storedTheme || (prefersDark ? "dark" : "light");
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://rsms.me" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#projects">Skip to projects</a>
+
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="#" aria-label="Shriful.tech home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Shriful.tech</span>
+        </a>
+
+        <div class="nav-actions">
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+          <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+            <svg class="theme-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 14.2A7.9 7.9 0 0 1 9.8 3a8.8 8.8 0 1 0 11.2 11.2Z" />
+            </svg>
+            <svg class="theme-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <p class="eyebrow">Project Hub</p>
+          <h1 id="hero-title">All My Projects</h1>
+          <p class="hero-copy">
+            A curated collection of AI, Automation, University and Personal projects.
+          </p>
+
+          <dl class="hero-stats" aria-label="Project statistics">
+            <div>
+              <dt>Projects</dt>
+              <dd id="projectCount">0</dd>
+            </div>
+            <div>
+              <dt>Categories</dt>
+              <dd id="categoryCount">0</dd>
+            </div>
+          </dl>
+
+          <button class="primary-button" id="exploreButton" type="button">
+            Explore Projects
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M19 12l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="projects-section" id="projects" aria-labelledby="projects-title">
+        <div class="section-shell">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Collection</p>
+              <h2 id="projects-title">Projects</h2>
+            </div>
+            <p id="resultSummary" aria-live="polite">Loading projects...</p>
+          </div>
+
+          <div class="controls" aria-label="Project controls">
+            <div class="search-wrap">
+              <label class="sr-only" for="projectSearch">Search projects</label>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z" />
+              </svg>
+              <input
+                id="projectSearch"
+                type="search"
+                autocomplete="off"
+                placeholder="Search projects"
+                aria-label="Search projects"
+              />
+            </div>
+
+            <div class="filter-group" id="categoryFilters" role="toolbar" aria-label="Filter by category">
+              <button class="filter-button is-active" type="button" data-category="All" aria-pressed="true">All</button>
+              <button class="filter-button" type="button" data-category="AI" aria-pressed="false">AI</button>
+              <button class="filter-button" type="button" data-category="Automation" aria-pressed="false">Automation</button>
+              <button class="filter-button" type="button" data-category="University" aria-pressed="false">University</button>
+              <button class="filter-button" type="button" data-category="Web Apps" aria-pressed="false">Web Apps</button>
+              <button class="filter-button" type="button" data-category="Personal" aria-pressed="false">Personal</button>
+            </div>
+          </div>
+
+          <div class="projects-grid" id="projectsGrid" aria-live="polite"></div>
+
+          <p class="empty-state" id="emptyState" hidden>No projects match that search.</p>
+        </div>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="section-shell about-shell">
+          <p class="eyebrow">About</p>
+          <h2 id="about-title">One place for every live build.</h2>
+          <p>
+            Shriful.tech keeps active projects organized, searchable and easy to open, without the noise of a portfolio page.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-shell">
+          <p>Built with &#10084;&#65039; by Shriful</p>
+        <div class="social-links" aria-label="Social links">
+          <a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.2-1.7-1.2-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 .1.8 1.9 2.8 1.4.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.9 4.7 19 5 19 5c.6 1.6.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.1 11.1 0 0 0 12 .9Z" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.1 8.8H1.6v11.6h3.5V8.8ZM3.3 3.1a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM22.4 14c0-3.4-1.8-5.5-4.7-5.5a4 4 0 0 0-3.5 1.9V8.8h-3.4v11.6h3.5v-5.8c0-1.5.7-2.9 2.3-2.9 1.6 0 2.2 1.2 2.2 3v5.7h3.6V14Z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <iframe
+      class="data-frame"
+      id="projectDataFrame"
+      src="projects.json"
+      title="Project data"
+      aria-hidden="true"
+      tabindex="-1"
+    ></iframe>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ai-resume-buddy",
+    "name": "AI Resume Buddy",
+    "category": "AI",
+    "description": "An AI-assisted resume review tool for clearer, sharper job applications.",
+    "technologies": ["AI", "JavaScript", "Netlify"],
+    "liveUrl": "https://ai-resume-buddy.netlify.app/",
+    "githubUrl": "",
+    "icon": "ai"
+  },
+  {
+    "id": "uiu-cgpa-calculator",
+    "name": "UIU CGPA Calculator",
+    "category": "University",
+    "description": "A fast CGPA calculator tailored for UIU students and academic planning.",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "liveUrl": "https://uiu-cgpa-calculator-web.netlify.app/",
+    "githubUrl": "",
+    "icon": "university"
+  },
+  {
+    "id": "mealmate",
+    "name": "MealMate",
+    "category": "Personal",
+    "description": "A simple meal companion for planning food choices with less friction.",
+    "technologies": ["Web App", "JavaScript", "Netlify"],
+    "liveUrl": "https://mealmate51.netlify.app/",
+    "githubUrl": "",
+    "icon": "personal"
+  },
+  {
+    "id": "bazarcraft",
+    "name": "BazarCraft",
+    "category": "Web Apps",
+    "description": "A clean shopping-oriented web app built for browsing and product discovery.",
+    "technologies": ["HTML", "Tailwind", "JavaScript"],
+    "liveUrl": "https://bazarcraft.netlify.app/",
+    "githubUrl": "",
+    "icon": "web"
+  },
+  {
+    "id": "civiclens",
+    "name": "CivicLens",
+    "category": "Automation",
+    "description": "A civic-tech automation concept for turning public signals into useful insight.",
+    "technologies": ["Automation", "Data", "Prototype"],
+    "liveUrl": "",
+    "githubUrl": "",
+    "icon": "automation"
+  },
+  {
+    "id": "baymax-ai",
+    "name": "Baymax AI",
+    "category": "AI",
+    "description": "A calm assistant concept for helpful, human-centered AI workflows.",
+    "technologies": ["AI", "Assistant", "Prototype"],
+    "liveUrl": "",
+    "githubUrl": "",
+    "icon": "ai"
+  },
+  {
+    "id": "coming-soon",
+    "name": "Coming Soon",
+    "category": "Personal",
+    "description": "A reserved space for the next live project added to this hub.",
+    "technologies": ["Planning", "Design", "Build"],
+    "liveUrl": "",
+    "githubUrl": "",
+    "icon": "default"
+  }
+]
