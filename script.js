@@ -1,32 +1,46 @@
 "use strict";
 
+const categoryOrder = [
+  "AI & Machine Learning",
+  "AI Agents & Automation",
+  "Web Applications",
+  "Computer Vision",
+  "Developer Tools",
+  "IoT",
+  "Creative Experiments",
+];
+
 const state = {
   projects: [],
   activeCategory: "All",
   query: "",
 };
 
+const actionFields = [
+  ["github", "GitHub"],
+  ["live", "Live Demo"],
+  ["video", "Demo Video"],
+  ["documentation", "Docs"],
+  ["pypi", "PyPI"],
+  ["linkedin", "LinkedIn"],
+  ["paper", "Paper"],
+  ["drive", "Drive Demo"],
+];
+
 const els = {
   html: document.documentElement,
   themeToggle: document.getElementById("themeToggle"),
-  exploreButton: document.getElementById("exploreButton"),
   projectCount: document.getElementById("projectCount"),
   categoryCount: document.getElementById("categoryCount"),
+  totalCount: document.getElementById("totalCount"),
+  featuredCount: document.getElementById("featuredCount"),
   resultSummary: document.getElementById("resultSummary"),
   search: document.getElementById("projectSearch"),
   filters: document.getElementById("categoryFilters"),
-  grid: document.getElementById("projectsGrid"),
+  featuredGrid: document.getElementById("featuredProjects"),
+  groups: document.getElementById("projectGroups"),
   emptyState: document.getElementById("emptyState"),
   dataFrame: document.getElementById("projectDataFrame"),
-};
-
-const icons = {
-  ai: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.8 9l6.8 1-4.9 4.8 1.2 6.8L12 18.4l-6.1 3.2 1.2-6.8L2.2 10 9 9 12 2.8Z"/></svg>',
-  university: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8l9.5 5 9.5-5L12 3Zm-6 9.5v4.1c0 1.7 2.7 3.4 6 3.4s6-1.7 6-3.4v-4.1l-6 3.2-6-3.2Z"/></svg>',
-  automation: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 2h5.4l.7 3a8.7 8.7 0 0 1 2 1.2l2.9-.9 2.7 4.8-2.2 2.1v2.4l2.2 2.1-2.7 4.8-2.9-.9a8.7 8.7 0 0 1-2 1.2l-.7 3H9.3l-.7-3a8.7 8.7 0 0 1-2-1.2l-2.9.9L1 16.7l2.2-2.1v-2.4L1 10.1l2.7-4.8 2.9.9a8.7 8.7 0 0 1 2-1.2l.7-3Zm2.7 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>',
-  web: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C3 4.1 4.1 3 5.5 3h13C19.9 3 21 4.1 21 5.5v13c0 1.4-1.1 2.5-2.5 2.5h-13C4.1 21 3 19.9 3 18.5v-13Zm2.2 3.3h13.6V5.5H5.5c-.2 0-.3.1-.3.3v3Zm0 2.2v7.5c0 .2.1.3.3.3h13c.2 0 .3-.1.3-.3V11H5.2Z"/></svg>',
-  personal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2 10.7 20C5.8 15.6 2.5 12.6 2.5 8.9A5.1 5.1 0 0 1 7.7 3.8c1.7 0 3.3.8 4.3 2 1-1.2 2.6-2 4.3-2a5.1 5.1 0 0 1 5.2 5.1c0 3.7-3.3 6.7-8.2 11.1L12 21.2Z"/></svg>',
-  default: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6.5v11L12 22l8-4.5v-11L12 2Zm0 2.8 5.4 3L12 10.9 6.6 7.8 12 4.8Zm-5.8 5.1 4.7 2.7v6.1l-4.7-2.6V9.9Zm6.9 8.8v-6.1l4.7-2.7v6.2l-4.7 2.6Z"/></svg>',
 };
 
 document.addEventListener("DOMContentLoaded", init);
@@ -39,10 +53,6 @@ function init() {
 
 function bindEvents() {
   els.themeToggle.addEventListener("click", toggleTheme);
-
-  els.exploreButton.addEventListener("click", () => {
-    document.getElementById("projects").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
 
   els.search.addEventListener("input", (event) => {
     state.query = event.target.value.trim().toLowerCase();
@@ -99,26 +109,94 @@ function readProjectsFromFrame() {
 function setProjects(projects) {
   state.projects = Array.isArray(projects) ? projects : [];
 
-  els.projectCount.textContent = state.projects.length.toString();
-  els.categoryCount.textContent = new Set(state.projects.map((project) => project.category)).size.toString();
+  const categories = getCategories();
+  const featuredProjects = state.projects.filter((project) => project.featured);
 
+  els.projectCount.textContent = `${state.projects.length}+`;
+  els.categoryCount.textContent = categories.length.toString();
+  els.totalCount.textContent = state.projects.length.toString();
+  els.featuredCount.textContent = featuredProjects.length.toString();
+
+  renderFilters(categories);
   renderProjects();
+}
+
+function getCategories() {
+  const categories = new Set(state.projects.map((project) => project.category).filter(Boolean));
+  return categoryOrder.filter((category) => categories.has(category));
+}
+
+function renderFilters(categories) {
+  const buttons = ["All", ...categories].map((category) => {
+    const button = document.createElement("button");
+    const isActive = category === state.activeCategory;
+
+    button.className = `filter-button${isActive ? " is-active" : ""}`;
+    button.type = "button";
+    button.dataset.category = category;
+    button.setAttribute("aria-pressed", String(isActive));
+    button.textContent = category;
+
+    return button;
+  });
+
+  els.filters.replaceChildren(...buttons);
 }
 
 function renderProjects() {
   const filteredProjects = state.projects.filter(matchesFilters);
+  const featuredProjects = filteredProjects.filter((project) => project.featured);
+  const moreProjects = filteredProjects.filter((project) => !project.featured);
 
-  els.grid.replaceChildren(...filteredProjects.map(createProjectCard));
-  els.emptyState.hidden = filteredProjects.length > 0;
+  els.featuredGrid.replaceChildren(...featuredProjects.map((project) => createProjectCard(project, true)));
+  renderGroups(moreProjects);
+
+  const hasResults = filteredProjects.length > 0;
+  els.emptyState.hidden = hasResults;
   els.resultSummary.textContent = getResultSummary(filteredProjects.length);
+}
+
+function renderGroups(projects) {
+  const groups = categoryOrder
+    .map((category) => ({
+      category,
+      projects: projects.filter((project) => project.category === category),
+    }))
+    .filter((group) => group.projects.length > 0);
+
+  const groupNodes = groups.map((group) => {
+    const section = document.createElement("section");
+    section.className = "project-group";
+    section.setAttribute("aria-label", group.category);
+
+    const header = document.createElement("div");
+    header.className = "group-heading";
+
+    const title = document.createElement("h3");
+    title.textContent = group.category;
+
+    const count = document.createElement("p");
+    count.textContent = `${group.projects.length} ${group.projects.length === 1 ? "system" : "systems"}`;
+
+    const grid = document.createElement("div");
+    grid.className = "compact-grid";
+    grid.append(...group.projects.map((project) => createProjectCard(project, false)));
+
+    header.append(title, count);
+    section.append(header, grid);
+    return section;
+  });
+
+  els.groups.replaceChildren(...groupNodes);
 }
 
 function matchesFilters(project) {
   const categoryMatch = state.activeCategory === "All" || project.category === state.activeCategory;
   const searchable = [
-    project.name,
-    project.description,
+    project.title,
     project.category,
+    project.status,
+    project.description,
     ...(project.technologies || []),
   ]
     .join(" ")
@@ -127,58 +205,122 @@ function matchesFilters(project) {
   return categoryMatch && searchable.includes(state.query);
 }
 
-function createProjectCard(project, index) {
+function createProjectCard(project, isFeatured) {
   const card = document.createElement("article");
-  card.className = "project-card";
-  card.style.animationDelay = `${Math.min(index * 45, 240)}ms`;
+  card.className = `project-card${isFeatured ? " is-featured" : ""}`;
 
-  const tags = (project.technologies || [])
-    .map((tag) => `<li>${escapeHtml(tag)}</li>`)
-    .join("");
+  const body = document.createElement("div");
+  body.className = "project-body";
 
-  card.innerHTML = `
-    <div class="project-card-header">
-      <span class="project-card-icon">${getProjectIcon(project.icon)}</span>
-      <span class="project-category">${escapeHtml(project.category)}</span>
-    </div>
-    <h3>${escapeHtml(project.name)}</h3>
-    <p>${escapeHtml(project.description)}</p>
-    <ul class="tag-list" aria-label="${escapeHtml(project.name)} technologies">${tags}</ul>
-    <div class="project-actions">
-      ${createProjectLink(project.liveUrl, "Live Demo", true)}
-      ${createProjectLink(project.githubUrl, "GitHub", false)}
-    </div>
-  `;
+  const meta = document.createElement("div");
+  meta.className = "project-meta";
+  meta.append(createPill(project.category));
+
+  const title = document.createElement("h3");
+  title.textContent = project.title || "Untitled System";
+
+  const description = document.createElement("p");
+  description.className = "project-value";
+  description.textContent = project.description || "";
+
+  const tags = document.createElement("ul");
+  tags.className = "tag-list";
+  tags.setAttribute("aria-label", `${project.title || "System"} core technologies`);
+  (project.technologies || []).slice(0, 5).forEach((tag) => {
+    const item = document.createElement("li");
+    item.textContent = tag;
+    tags.append(item);
+  });
+
+  const actions = createProjectActions(project);
+
+  body.append(meta, title, description, tags);
+  if (actions.childElementCount > 0) {
+    body.append(actions);
+  }
+
+  if (isFeatured) {
+    card.append(createProjectVisual(project), body);
+  } else {
+    card.append(body);
+  }
 
   return card;
 }
 
-function createProjectLink(url, label, isPrimary) {
-  const icon =
-    label === "GitHub"
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.2-1.7-1.2-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 .1.8 1.9 2.8 1.4.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.9 4.7 19 5 19 5c.6 1.6.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.1 11.1 0 0 0 12 .9Z"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+function createProjectVisual(project) {
+  const wrapper = project.live ? document.createElement("a") : document.createElement("div");
+  wrapper.className = "project-visual";
 
-  if (!url) {
-    return `<span class="project-link ${label === "GitHub" ? "github" : ""} is-disabled" aria-disabled="true" title="${label} link not added yet">${icon}${label}</span>`;
+  if (project.live) {
+    wrapper.href = project.live;
+    wrapper.target = "_blank";
+    wrapper.rel = "noopener noreferrer";
+    wrapper.setAttribute("aria-label", `Open ${project.title}`);
   }
 
-  return `
-    <a class="project-link ${isPrimary ? "primary" : ""} ${label === "GitHub" ? "github" : ""}" href="${escapeAttribute(url)}" target="_blank" rel="noopener noreferrer">
-      ${icon}
-      ${label}
-    </a>
-  `;
+  if (project.screenshot) {
+    const image = document.createElement("img");
+    image.src = project.screenshot;
+    image.alt = project.screenshotAlt || `${project.title} screenshot`;
+    image.width = 1440;
+    image.height = 900;
+    image.loading = "lazy";
+    image.decoding = "async";
+    wrapper.append(image);
+    return wrapper;
+  }
+
+  const preview = document.createElement("div");
+  preview.className = "system-preview";
+  preview.setAttribute("aria-hidden", "true");
+
+  const label = document.createElement("span");
+  label.textContent = project.visual || project.title || "AI system";
+
+  const rails = document.createElement("div");
+  rails.className = "preview-rails";
+  rails.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+
+  preview.append(label, rails);
+  wrapper.append(preview);
+  return wrapper;
 }
 
-function getProjectIcon(iconName) {
-  return icons[iconName] || icons.default;
+function createPill(label) {
+  const pill = document.createElement("span");
+  pill.className = "status-pill";
+  pill.textContent = label;
+  return pill;
+}
+
+function createProjectActions(project) {
+  const actions = document.createElement("div");
+  actions.className = "project-actions";
+
+  actionFields.forEach(([field, label]) => {
+    const url = project[field];
+    if (!url) return;
+    actions.append(createProjectLink(url, label));
+  });
+
+  return actions;
+}
+
+function createProjectLink(url, label) {
+  const link = document.createElement("a");
+  link.className = "project-link";
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  return link;
 }
 
 function getResultSummary(count) {
-  const noun = count === 1 ? "project" : "projects";
+  const noun = count === 1 ? "system" : "systems";
   if (state.activeCategory === "All" && !state.query) {
-    return `${count} ${noun}`;
+    return `${count} ${noun} indexed`;
   }
   return `Showing ${count} ${noun}`;
 }
@@ -205,24 +347,11 @@ function toggleTheme() {
 function syncThemeButton() {
   const isDark = els.html.dataset.theme === "dark";
   els.themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#090909" : "#ffffff");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#000000" : "#ffffff");
 }
 
 function showLoadError() {
-  els.resultSummary.textContent = "Projects unavailable";
+  els.resultSummary.textContent = "Systems unavailable";
   els.emptyState.hidden = false;
   els.emptyState.textContent = "Could not load projects.json.";
-}
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function escapeAttribute(value = "") {
-  return escapeHtml(value).replaceAll("`", "&#096;");
 }
